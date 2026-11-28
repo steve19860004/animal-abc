@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>動物小學堂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, bouncy, picture-book for a small child; parent can read along
+   IDEA: a sticker album + zoo ticket — collect animals by learning them
+   PICTURE: giant animal on a round "sticker" with its names under it
+   COLOUR and TYPE: sunny yellow field, leaf green support, coral accent; Baloo 2 + system CJK round
+   LAYOUT: top tabs, one big play area, thumb-sized buttons; stacks naturally on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff4c9,#1d1a2e);--card:light-dark(#ffffff,#2b2742);--ink:light-dark(#3a2a12,#fbf3dc);
+--soft:light-dark(#8a6d3b,#c9bfa3);--leaf:light-dark(#3fae6a,#5fd28a);--coral:light-dark(#ff6f61,#ff8a7e);
+--sky:light-dark(#5bc0eb,#6fcff2);--line:light-dark(#f0dc9a,#3d3858)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{padding:14px max(4vw,14px) 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:30px;line-height:1.05;margin:0;flex:1}
+.stars{background:var(--card);border-radius:99px;padding:6px 14px;font-weight:800;white-space:nowrap;box-shadow:0 3px 0 var(--line)}
+nav{display:flex;gap:8px;padding:12px max(4vw,14px);overflow-x:auto}
+nav button,.btn{font:inherit;font-weight:800;border:0;border-radius:18px;min-height:48px;padding:6px 16px;background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);cursor:pointer;flex:none}
+nav button[aria-pressed=true]{background:var(--coral);color:#fff;box-shadow:0 4px 0 #c94b40}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+main{padding:4px max(4vw,14px) 40px;max-width:900px;margin:0 auto}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.cats button{font:inherit;font-size:15px;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:4px 12px;min-height:40px;cursor:pointer}
+.cats button[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.tile{font:inherit;border:0;background:var(--card);border-radius:22px;padding:10px 4px 6px;box-shadow:0 4px 0 var(--line);cursor:pointer;color:var(--ink);position:relative}
+.tile .e{font-size:52px;line-height:1.1;display:block}
+.tile .z{font-size:16px;font-weight:700}.tile .n{font-size:13px;color:var(--soft);display:block}
+.zy.py{font-family:'Baloo 2',sans-serif;font-size:20px;letter-spacing:0;color:var(--leaf)}
+.tile.got::after{content:"★";position:absolute;top:4px;right:9px;color:#f5b301;font-size:18px}
+.big{background:var(--card);border-radius:32px;padding:22px 16px;text-align:center;box-shadow:0 6px 0 var(--line)}
+.sticker{width:min(62vw,240px);aspect-ratio:1;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:min(36vw,140px);background:radial-gradient(circle at 35% 30%,#fff 0 20%,transparent 60%),var(--tone,#ffd36e);box-shadow:inset 0 -10px 0 rgba(0,0,0,.08),0 8px 0 var(--line)}
+.bounce{animation:b .5s}
+@keyframes b{40%{transform:scale(1.12) rotate(-4deg)}70%{transform:scale(.96)}}
+@media(prefers-reduced-motion:reduce){.bounce{animation:none}}
+.zh{font-size:44px;font-weight:800;line-height:1.1;margin:0}
+.zy{font-size:18px;color:var(--soft);letter-spacing:.05em}
+.en{font-size:38px;font-weight:800;color:var(--coral);line-height:1.1;margin:6px 0 0}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.btn.g{background:var(--leaf);color:#fff;box-shadow:0 4px 0 #2b7f4c}.btn.c{background:var(--coral);color:#fff;box-shadow:0 4px 0 #c94b40}
+.btn.s{background:var(--sky);color:#fff;box-shadow:0 4px 0 #3a93bb}
+.q{font-size:24px;font-weight:800;text-align:center;margin:4px 0 12px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{font:inherit;border:0;border-radius:26px;background:var(--card);box-shadow:0 5px 0 var(--line);font-size:min(18vw,88px);padding:14px 0;cursor:pointer}
+.opt.ok{background:#bff0cf}.opt.no{background:#ffd0cb;opacity:.6}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mc{font:inherit;aspect-ratio:3/4;border:0;border-radius:18px;cursor:pointer;font-size:min(11vw,52px);background:var(--sky);box-shadow:0 4px 0 #3a93bb;color:#fff}
+.mc.up{background:var(--card);box-shadow:0 4px 0 var(--line)}
+.mc.done{background:#bff0cf;box-shadow:0 4px 0 #8fd3a6}
+.mc small{display:block;font-size:13px;color:var(--ink);font-weight:700;line-height:1.1}
+.note{font-size:14px;color:var(--soft);text-align:center;margin-top:14px}
+.slots{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin-top:12px}.seg2{display:flex;gap:4px}
+.slot{width:34px;height:44px;border-bottom:4px solid var(--line);font:800 30px/40px 'Baloo 2',sans-serif;color:var(--coral);text-align:center}
+.slot.cur{border-color:var(--sky)}.slot.fill{border-color:var(--leaf)}
+.kb{margin-top:14px;display:grid;gap:6px}.kr{display:flex;justify-content:center;gap:4px}
+.key{font:800 20px 'Baloo 2',sans-serif;flex:1;max-width:46px;min-height:52px;border:0;border-radius:12px;background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line);cursor:pointer;padding:0}
+.key.next{background:#ffe066;color:#3a2a12;box-shadow:0 3px 0 #e0b400}.key.bad{background:var(--coral);color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:99px;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.seg{display:flex;justify-content:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><h1>🐾 動物小學堂</h1><button class="stars" id="phb" style="border:0;font:inherit;font-weight:800;color:inherit;cursor:pointer">注音</button><div class="stars" id="stars">⭐ 0</div></header>
+<nav id="nav">
+<button data-v="book" aria-pressed="true">📖 動物圖鑑</button>
+<button data-v="quiz" aria-pressed="false">👂 聽聽看</button>
+<button data-v="mem" aria-pressed="false">🃏 翻牌配對</button>
+<button data-v="spell" aria-pressed="false">🔤 認英文</button>
+<button data-v="type" aria-pressed="false">⌨️ 打字</button>
+</nav>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<script>
+{
+const A=[
+['🐱','貓','ㄇㄠ','māo','cat','pet'],['🐶','狗','ㄍㄡˇ','gǒu','dog','pet'],['🐰','兔子','ㄊㄨˋ ˙ㄗ','tù zi','rabbit','pet'],
+['🐹','倉鼠','ㄘㄤ ㄕㄨˇ','cāng shǔ','hamster','pet'],['🐷','豬','ㄓㄨ','zhū','pig','pet'],['🐮','牛','ㄋㄧㄡˊ','niú','cow','pet'],
+['🐑','羊','ㄧㄤˊ','yáng','sheep','pet'],['🐴','馬','ㄇㄚˇ','mǎ','horse','pet'],['🐔','雞','ㄐㄧ','jī','chicken','pet'],
+['🐥','小雞','ㄒㄧㄠˇ ㄐㄧ','xiǎo jī','chick','pet'],['🦆','鴨子','ㄧㄚ ˙ㄗ','yā zi','duck','pet'],['🐭','老鼠','ㄌㄠˇ ㄕㄨˇ','lǎo shǔ','mouse','pet'],
+['🐼','熊貓','ㄒㄩㄥˊ ㄇㄠ','xióng māo','panda','wild'],['🦁','獅子','ㄕ ˙ㄗ','shī zi','lion','wild'],['🐯','老虎','ㄌㄠˇ ㄏㄨˇ','lǎo hǔ','tiger','wild'],
+['🐘','大象','ㄉㄚˋ ㄒㄧㄤˋ','dà xiàng','elephant','wild'],['🦒','長頸鹿','ㄔㄤˊ ㄐㄧㄥˇ ㄌㄨˋ','cháng jǐng lù','giraffe','wild'],['🦓','斑馬','ㄅㄢ ㄇㄚˇ','bān mǎ','zebra','wild'],
+['🐵','猴子','ㄏㄡˊ ˙ㄗ','hóu zi','monkey','wild'],['🐨','無尾熊','ㄨˊ ㄨㄟˇ ㄒㄩㄥˊ','wú wěi xióng','koala','wild'],['🦘','袋鼠','ㄉㄞˋ ㄕㄨˇ','dài shǔ','kangaroo','wild'],
+['🦊','狐狸','ㄏㄨˊ ˙ㄌㄧ','hú li','fox','wild'],['🐻','熊','ㄒㄩㄥˊ','xióng','bear','wild'],['🐿️','松鼠','ㄙㄨㄥ ㄕㄨˇ','sōng shǔ','squirrel','wild'],
+['🦔','刺蝟','ㄘˋ ㄨㄟˋ','cì wèi','hedgehog','wild'],['🦝','浣熊','ㄏㄨㄢˋ ㄒㄩㄥˊ','huàn xióng','raccoon','wild'],['🦥','樹懶','ㄕㄨˋ ㄌㄢˇ','shù lǎn','sloth','wild'],
+['🦛','河馬','ㄏㄜˊ ㄇㄚˇ','hé mǎ','hippo','wild'],['🦏','犀牛','ㄒㄧ ㄋㄧㄡˊ','xī niú','rhino','wild'],['🐫','駱駝','ㄌㄨㄛˋ ㄊㄨㄛˊ','luò tuó','camel','wild'],
+['🦌','鹿','ㄌㄨˋ','lù','deer','wild'],['🐸','青蛙','ㄑㄧㄥ ㄨㄚ','qīng wā','frog','wild'],['🐍','蛇','ㄕㄜˊ','shé','snake','wild'],
+['🦕','恐龍','ㄎㄨㄥˇ ㄌㄨㄥˊ','kǒng lóng','dinosaur','wild'],
+['🐟','魚','ㄩˊ','yú','fish','sea'],['🐬','海豚','ㄏㄞˇ ㄊㄨㄣˊ','hǎi tún','dolphin','sea'],['🐳','鯨魚','ㄐㄧㄥ ㄩˊ','jīng yú','whale','sea'],
+['🦈','鯊魚','ㄕㄚ ㄩˊ','shā yú','shark','sea'],['🐙','章魚','ㄓㄤ ㄩˊ','zhāng yú','octopus','sea'],['🦀','螃蟹','ㄆㄤˊ ㄒㄧㄝˋ','páng xiè','crab','sea'],
+['🐢','烏龜','ㄨ ㄍㄨㄟ','wū guī','turtle','sea'],['🐧','企鵝','ㄑㄧˋ ㄜˊ','qì é','penguin','sea'],['🦭','海豹','ㄏㄞˇ ㄅㄠˋ','hǎi bào','seal','sea'],
+['🦦','水獺','ㄕㄨㄟˇ ㄊㄚˋ','shuǐ tǎ','otter','sea'],
+['🦉','貓頭鷹','ㄇㄠ ㄊㄡˊ ㄧㄥ','māo tóu yīng','owl','fly'],['🦜','鸚鵡','ㄧㄥ ㄨˇ','yīng wǔ','parrot','fly'],['🦩','紅鶴','ㄏㄨㄥˊ ㄏㄜˋ','hóng hè','flamingo','fly'],
+['🦚','孔雀','ㄎㄨㄥˇ ㄑㄩㄝˋ','kǒng què','peacock','fly'],['🦢','天鵝','ㄊㄧㄢ ㄜˊ','tiān é','swan','fly'],['🦇','蝙蝠','ㄅㄧㄢ ㄈㄨˊ','biān fú','bat','fly'],
+['🦋','蝴蝶','ㄏㄨˊ ㄉㄧㄝˊ','hú dié','butterfly','fly'],['🐝','蜜蜂','ㄇㄧˋ ㄈㄥ','mì fēng','bee','fly'],['🐞','瓢蟲','ㄆㄧㄠˊ ㄔㄨㄥˊ','piáo chóng','ladybug','fly'],
+['🐌','蝸牛','ㄨㄛ ㄋㄧㄡˊ','wō niú','snail','fly']
+].map(([e,zh,zy,py,en,c],i)=>({i,e,zh,zy,py,en,c}));
+const CATS=[['all','全部'],['pet','家裡和農場'],['wild','森林草原'],['sea','海洋'],['fly','鳥和小蟲']];
+const TONES={pet:'#ffd36e',wild:'#a8e6a3',sea:'#9fdcf5',fly:'#ffc2d4'};
+const $=s=>document.querySelector(s),app=$('#app');
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={stars:0,got:[],ph:'zy'};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('animalABC')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('animalABC',JSON.stringify(S))}catch(e){};$('#phb').textContent=PHN[S.ph]||'注音';$('#stars').textContent='⭐ '+S.stars+'　🏅 '+S.got.length+'/'+A.length};
+const PHN={zy:'顯示：注音',py:'顯示：拼音',both:'注音＋拼音'};
+const ph=a=>(S.ph!=='py'?`<div class="zy">${a.zy}</div>`:'')+(S.ph!=='zy'?`<div class="zy py">${a.py}</div>`:'');
+const star=n=>{S.stars+=n;save()};
+const collect=a=>{if(!S.got.includes(a.i)){S.got.push(a.i);save();toast('收集到 '+a.e+' '+a.zh+'！')}};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)};
+// 語音
+let voices=[];const lv=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};lv();try{speechSynthesis.onvoiceschanged=lv}catch(e){}
+const pick=l=>voices.find(v=>v.lang.replace('_','-')===l)||voices.find(v=>v.lang.startsWith(l.slice(0,2)));
+const NT=window.AndroidTTS;
+function say(text,lang,rate,flush){
+ if(NT){try{NT.speak(String(text),lang,rate||(lang.startsWith('en')?.8:.85),!!flush);return}catch(e){}}
+ try{const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate||(lang.startsWith('en')?.8:.85);u.pitch=1.15;const v=pick(lang);if(v)u.voice=v;speechSynthesis.speak(u)}
+ catch(e){toast('這台裝置不支援念出聲音')}
+}
+const sayZh=a=>say(a.zh,'zh-TW'),sayEn=a=>say(a.en,'en-US');
+const hush=()=>{try{NT?NT.stop():speechSynthesis.cancel()}catch(e){}};
+const sayBoth=a=>{hush();sayZh(a);setTimeout(()=>sayEn(a),50)};
+function pop(el){el.classList.remove('bounce');void el.offsetWidth;el.classList.add('bounce')}
+const dingOk=['好棒！','答對了！','你好厲害！','太棒了！'],dingEn=['Great!','Good job!','Yay!','Awesome!'];
+const cheer=()=>{const k=Math.random()*4|0;toast('🎉 '+dingOk[k]);say(dingEn[k],'en-US',.95)};
+
+// 圖鑑
+let cat='all',cur=null;
+function book(){
+ if(cur){return card(cur)}
+ const list=A.filter(a=>cat==='all'||a.c===cat);
+ app.innerHTML=`<div class="cats">${CATS.map(([k,n])=>`<button data-c="${k}" aria-pressed="${k===cat}">${n}</button>`).join('')}</div>
+ <div class="grid">${list.map(a=>`<button class="tile ${S.got.includes(a.i)?'got':''}" data-i="${a.i}"><span class="e">${a.e}</span><span class="z">${a.zh}</span><span class="n">${a.en}</span></button>`).join('')}</div>
+ <p class="note">點動物看大圖、聽中英文。學過的會得到 ★</p>`;
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;book()});
+ app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{cur=A[b.dataset.i];book()});
+}
+function card(a){
+ const list=A.filter(x=>cat==='all'||x.c===cat),k=list.indexOf(a);
+ app.innerHTML=`<div class="big"><div class="sticker" id="stk" style="--tone:${TONES[a.c]}">${a.e}</div>
+ <p class="zh">${a.zh}</p>${ph(a)}<p class="en">${a.en}</p>
+ <div class="row"><button class="btn g" id="bz">🔊 中文</button><button class="btn c" id="be">🔊 English</button><button class="btn s" id="bs">🐢 慢慢拼</button></div>
+ <div class="row"><button class="btn" id="pv">◀ 上一隻</button><button class="btn" id="bk">回圖鑑</button><button class="btn" id="nx">下一隻 ▶</button></div></div>`;
+ const stk=$('#stk');
+ stk.onclick=()=>{pop(stk);sayBoth(a)};
+ $('#bz').onclick=()=>{pop(stk);sayZh(a)};
+ $('#be').onclick=()=>{pop(stk);sayEn(a);collect(a)};
+ $('#bs').onclick=()=>{hush();say(a.en.split('').join(', '),'en-US',.7);setTimeout(()=>say(a.en,'en-US',.7),80)};
+ $('#pv').onclick=()=>{cur=list[(k-1+list.length)%list.length];card(cur);sayBoth(cur)};
+ $('#nx').onclick=()=>{cur=list[(k+1)%list.length];card(cur);sayBoth(cur)};
+ $('#bk').onclick=()=>{cur=null;book()};
+}
+
+// 聽聽看
+let qLang='zh',qAns,qTry,streak=0;
+function quiz(){
+ const opts=sh(A).slice(0,4);qAns=opts[Math.random()*4|0];qTry=0;
+ app.innerHTML=`<div class="seg"><button class="btn ${qLang==='zh'?'g':''}" data-l="zh">聽中文</button><button class="btn ${qLang==='en'?'c':''}" data-l="en">Listen English</button><button class="btn ${qLang==='mix'?'s':''}" data-l="mix">中英混合</button></div>
+ <p class="q">哪一隻是「<span id="word">？</span>」</p>
+ <div class="row" style="margin:0 0 14px"><button class="btn g" id="again">🔊 再聽一次</button></div>
+ <div class="opts">${opts.map(o=>`<button class="opt" data-i="${o.i}" aria-label="${o.zh}">${o.e}</button>`).join('')}</div>
+ <p class="note">連續答對 ${streak} 題 · 答對一題得 ⭐</p>`;
+ const lang=qLang==='mix'?(Math.random()<.5?'zh':'en'):qLang;
+ const play=()=>lang==='zh'?sayZh(qAns):sayEn(qAns);
+ $('#word').textContent=lang==='zh'?'🔊':'🔊';
+ $('#again').onclick=play;
+ app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{qLang=b.dataset.l;quiz()});
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  const o=A[b.dataset.i];
+  if(o===qAns){b.classList.add('ok');pop(b);$('#word').textContent=lang==='zh'?o.zh:o.en;
+   if(!qTry){star(1);streak++}else streak=0;cheer();collect(o);
+   app.querySelectorAll('.opt').forEach(x=>x.disabled=true);setTimeout(()=>{if(cv==='quiz')quiz()},1800)}
+  else{b.classList.add('no');b.disabled=true;qTry++;lang==='zh'?sayZh(o):sayEn(o);toast('這是 '+o.zh+' '+o.en+'，再試試！')}
+ });
+ setTimeout(play,300);
+}
+
+// 翻牌配對
+let mLv=6;
+function mem(){
+ const pick=sh(A).slice(0,mLv),cards=sh(pick.flatMap(a=>[{a,t:'e'},{a,t:'w'}]));
+ let open=[],done=0,moves=0,lock=false;
+ app.innerHTML=`<div class="seg"><button class="btn ${mLv===4?'g':''}" data-n="4">簡單 4 對</button><button class="btn ${mLv===6?'g':''}" data-n="6">普通 6 對</button><button class="btn ${mLv===8?'g':''}" data-n="8">挑戰 8 對</button></div>
+ <p class="q" style="font-size:18px">把動物和牠的名字配成一對！</p>
+ <div class="mem">${cards.map((c,k)=>`<button class="mc" data-k="${k}">?</button>`).join('')}</div><p class="note" id="mv">翻了 0 次</p>`;
+ app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{mLv=+b.dataset.n;mem()});
+ const face=(el,c)=>{el.classList.add('up');el.innerHTML=c.t==='e'?c.a.e:`<small>${c.a.zh}</small><small style="color:var(--coral)">${c.a.en}</small>`};
+ app.querySelectorAll('.mc').forEach(el=>el.onclick=()=>{
+  const c=cards[el.dataset.k];if(lock||el.classList.contains('up'))return;
+  face(el,c);c.t==='e'?sayZh(c.a):sayEn(c.a);open.push([el,c]);
+  if(open.length<2)return;
+  moves++;$('#mv').textContent='翻了 '+moves+' 次';
+  const[[e1,c1],[e2,c2]]=open;open=[];
+  if(c1.a===c2.a){[e1,e2].forEach(x=>{x.classList.add('done');pop(x)});done++;collect(c1.a);
+   setTimeout(()=>sayBoth(c1.a),400);
+   if(done===mLv){star(mLv);setTimeout(()=>{cheer();toast('🏆 全部配對完成！得到 '+mLv+' ⭐')},1500);setTimeout(()=>{if(cv==='mem')mem()},4200)}}
+  else{lock=true;setTimeout(()=>{[e1,e2].forEach(x=>{x.classList.remove('up');x.textContent='?'});lock=false},1100)}
+ });
+}
+
+// 認英文（看圖選英文字）
+function spell(){
+ const opts=sh(A).slice(0,3),ans=opts[Math.random()*3|0];let tried=0;
+ app.innerHTML=`<div class="big"><div class="sticker" id="stk" style="--tone:${TONES[ans.c]}">${ans.e}</div>
+ <p class="q">${ans.zh} 的英文是哪一個？</p>
+ <div class="row">${opts.map(o=>`<button class="btn" style="font-size:24px;min-width:140px" data-i="${o.i}">${o.en}</button>`).join('')}</div></div>
+ <p class="note">按英文字會念出來 · 不確定可以先點大圖聽中文</p>`;
+ $('#stk').onclick=()=>{pop($('#stk'));sayZh(ans)};
+ app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+  const o=A[b.dataset.i];sayEn(o);
+  if(o===ans){b.classList.add('g');pop($('#stk'));if(!tried)star(2);collect(o);setTimeout(cheer,700);
+   app.querySelectorAll('[data-i]').forEach(x=>x.disabled=true);setTimeout(()=>{if(cv==='spell')spell()},2400)}
+  else{tried++;b.disabled=true;b.style.opacity=.4;toast(o.en+' 是 '+o.e+' '+o.zh)}
+ });
+}
+
+// 打字遊戲：英文或拼音（不打聲調）
+let tLang='en',tHint=true,tAns,tPos,tErr,tWord;
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ü/g,'v').toLowerCase();
+const ROWS=['qwertyuiop','asdfghjkl','zxcvbnm'];
+function type(){
+ tAns=sh(A)[0];tPos=0;tErr=0;
+ const segs=tLang==='en'?[tAns.en]:plain(tAns.py).split(' ');
+ tWord=segs.join('');
+ let k=0;const slots=segs.map(s=>`<span class="seg2">${s.split('').map(()=>`<b class="slot" data-p="${k++}"></b>`).join('')}</span>`).join('');
+ app.innerHTML=`<div class="seg"><button class="btn ${tLang==='en'?'c':''}" data-t="en">英文 English</button><button class="btn ${tLang==='py'?'g':''}" data-t="py">拼音 Pinyin</button><button class="btn ${tHint?'s':''}" id="hint">💡 提示${tHint?'開':'關'}</button></div>
+ <div class="big" style="padding:14px 10px"><div class="sticker" id="stk" style="--tone:${TONES[tAns.c]};width:min(40vw,150px);font-size:min(24vw,90px)">${tAns.e}</div>
+ <p class="zh" style="font-size:34px">${tAns.zh}</p>${tLang==='py'?`<div class="zy py">${tAns.py}</div>`:''}
+ <div class="slots">${slots}</div></div>
+ <div class="kb">${ROWS.map(r=>`<div class="kr">${r.split('').map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}</div>
+ <p class="note">${tLang==='py'?'拼音不用打聲調，ü 打 v':'看提示亮起來的鍵，一個一個打'} · 全對得 3 ⭐</p>`;
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tLang=b.dataset.t;type()});
+ $('#hint').onclick=()=>{tHint=!tHint;type()};
+ $('#stk').onclick=()=>{pop($('#stk'));tLang==='en'?sayEn(tAns):sayZh(tAns)};
+ app.querySelectorAll('.key').forEach(b=>b.onclick=()=>press(b.dataset.k));
+ mark();setTimeout(()=>tLang==='en'?sayBoth(tAns):sayZh(tAns),300);
+}
+function mark(){
+ app.querySelectorAll('.key').forEach(b=>b.classList.toggle('next',tHint&&b.dataset.k===tWord[tPos]));
+ app.querySelectorAll('.slot').forEach(s=>s.classList.toggle('cur',+s.dataset.p===tPos));
+}
+function press(c){
+ if(!tWord||tPos>=tWord.length)return;
+ const key=app.querySelector(`.key[data-k="${c}"]`);
+ if(c===tWord[tPos]){
+  const s=app.querySelector(`.slot[data-p="${tPos}"]`);s.textContent=c;s.classList.add('fill');tPos++;
+  say(c,'en-US',.9,true);
+  if(tPos===tWord.length){mark();pop($('#stk'));star(tErr?1:3);collect(tAns);
+   setTimeout(()=>{tLang==='en'?sayEn(tAns):sayZh(tAns);cheer()},500);setTimeout(()=>{if(cv==='type')type()},2800);return}
+  mark();
+ }else{tErr++;if(key){key.classList.add('bad');setTimeout(()=>key.classList.remove('bad'),400)}}
+}
+document.addEventListener('keydown',e=>{if(cv==='type'&&/^[a-z]$/i.test(e.key))press(e.key.toLowerCase())});
+
+const V={book,quiz,mem,spell,type};let cv='book';
+window.goBack=()=>{if(cv==='book'&&cur){cur=null;book();return true}if(cv!=='book'){go('book');return true}return false};
+const go=v=>{hush();cv=v;document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(v==='book')cur=null;V[v]();scrollTo(0,0)};
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('#phb').onclick=()=>{S.ph={zy:'py',py:'both',both:'zy'}[S.ph]||'zy';save();V[cv]()};
+save();book();
+}
+</script>
+</body>
+</html>

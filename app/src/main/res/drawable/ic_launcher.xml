@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 黃底圓形 + 珊瑚色腳印 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFD36E" android:pathData="M54,4a50,50 0 1,0 0.1,0z"/>
+    <path android:fillColor="#FF6F61" android:pathData="M54,52c-12,0 -22,10 -22,20c0,8 7,11 14,9c3,-1 5,-2 8,-2s5,1 8,2c7,2 14,-1 14,-9c0,-10 -10,-20 -22,-20z"/>
+    <path android:fillColor="#FF6F61" android:pathData="M34,38a7,9 0 1,0 0.1,0z"/>
+    <path android:fillColor="#FF6F61" android:pathData="M74,38a7,9 0 1,0 0.1,0z"/>
+    <path android:fillColor="#FF6F61" android:pathData="M46,24a7,9 0 1,0 0.1,0z"/>
+    <path android:fillColor="#FF6F61" android:pathData="M62,24a7,9 0 1,0 0.1,0z"/>
+</vector>
