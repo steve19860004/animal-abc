@@ -17,10 +17,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Build
-        run: gradle :app:assembleDebug --no-daemon
+      - name: Prepare signing key
+        env:
+          KS_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then
+            echo "::error::缺少簽署金鑰 Secret（SIGNING_KEYSTORE_B64）。請先把共用的四個簽名 Secret 複製到這個 repo 再重跑。"
+            exit 1
+          fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+      - name: Build release APK
+        env:
+          SIGNING_KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: gradle :app:assembleRelease --no-daemon
       - name: Rename
-        run: cp app/build/outputs/apk/debug/app-debug.apk AnimalABC.apk
+        run: cp app/build/outputs/apk/release/app-release.apk AnimalABC.apk
+      - name: Check signing key
+        run: |
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs AnimalABC.apk > sig.txt 2>&1 || { cat sig.txt; echo "簽章驗證失敗"; exit 1; }
+          cat sig.txt
+          grep -qi "c597ec4b184726d42712938f3f68037fd53170cfd7a7cd230b52ce208032bc22" sig.txt || { echo "簽章不是共用的正式金鑰，停止"; exit 1; }
+      - name: Remove signing key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
       - uses: actions/upload-artifact@v4
         with:
           name: AnimalABC
@@ -29,5 +52,6 @@ jobs:
         with:
           tag_name: v1.${{ github.run_number }}
           name: 動物小學堂 v1.${{ github.run_number }}
+          body: 這版起改用正式簽章。手機上如果裝的是舊版，要先移除舊版再安裝這一版，之後就能直接覆蓋更新。
           files: AnimalABC.apk
           make_latest: true
